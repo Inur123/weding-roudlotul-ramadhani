@@ -1,0 +1,24 @@
+@supports not (overflow: clip) {
+    .garden-invitation {
+        overflow: hidden;
+    }
+}
+
+@supports not (height: 100svh) {
+    .cover-editorial,
+    .cover-art {
+        min-height: 100vh;
+    }
+    .invitation-aside {
+        height: 100vh;
+    }
+    @media (max-width: 960px) {
+        .cover-art {
+            min-height: 0;
+            height: 42vh;
+        }
+        .cover-editorial {
+            min-height: 0;
+        }
+    }
+}
