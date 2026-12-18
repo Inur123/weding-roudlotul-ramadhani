@@ -11,9 +11,10 @@ use Illuminate\Support\Facades\Route;
 
 $routePrefix = (string) config('fortify.prefix');
 
-Route::redirect('/', $routePrefix === '' ? '/login' : "/{$routePrefix}/login")->name('home');
+Route::prefix($routePrefix)->group(function () use ($routePrefix) {
+    // Root subpath (mis. /dotul-rama) diarahkan ke halaman login project ini.
+    Route::redirect('/', $routePrefix === '' ? '/login' : "/{$routePrefix}/login")->name('home');
 
-Route::prefix($routePrefix)->group(function () {
     // Halaman undangan publik (tanpa auth)
     Route::get('mengundang', [UndanganController::class, 'show'])->name('undangan');
     Route::post('mengundang/akses', [InvitationAccessController::class, 'store'])->name('undangan.claim')->middleware('throttle:10,1');

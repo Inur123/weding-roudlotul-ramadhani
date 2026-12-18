@@ -37,7 +37,7 @@ class InvitationAccessController extends Controller
             $access->cookieName($guest),
             $token,
             60 * 24 * 365,
-            '/',
+            (string) config('session.path', '/'),
             null,
             $request->isSecure(),
             true,

@@ -5,13 +5,17 @@ namespace App\Support;
 use App\Models\Guest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class GuestAccess
 {
     /** @return non-empty-string */
     public function cookieName(Guest $guest): string
     {
-        return "invitation_guest_{$guest->id}";
+        $prefix = trim((string) config('app.path_prefix', ''), '/');
+        $namespace = $prefix !== '' ? Str::slug($prefix, '_').'_' : '';
+
+        return "{$namespace}invitation_guest_{$guest->id}";
     }
 
     public function hasAccess(Request $request, Guest $guest): bool

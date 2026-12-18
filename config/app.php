@@ -1,5 +1,8 @@
 <?php
 
+$pathPrefix = trim((string) env('APP_PATH_PREFIX', ''), '/');
+$appUrl = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+
 return [
 
     /*
@@ -53,6 +56,26 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Path Prefix & Asset URL
+    |--------------------------------------------------------------------------
+    |
+    | APP_PATH_PREFIX dipakai ketika project di-mount di subpath (mis.
+    | https://undangan.example.com/dotul-rama). Jika ASSET_URL tidak diisi,
+    | aset Vite otomatis disajikan dari {APP_URL}/{APP_PATH_PREFIX}/build
+    | agar tidak bentrok dengan project lain di subdomain yang sama.
+    |
+    */
+
+    'path_prefix' => $pathPrefix,
+
+    'asset_url' => env('ASSET_URL') ?: match (true) {
+        $pathPrefix === '' => null,
+        str_ends_with($appUrl, "/{$pathPrefix}") => $appUrl,
+        default => "{$appUrl}/{$pathPrefix}",
+    },
 
     /*
     |--------------------------------------------------------------------------
@@ -121,6 +144,12 @@ return [
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
+    ],
+
+    'seed_user' => [
+        'name' => env('SEED_USER_NAME'),
+        'email' => env('SEED_USER_EMAIL'),
+        'password' => env('SEED_USER_PASSWORD'),
     ],
 
 ];

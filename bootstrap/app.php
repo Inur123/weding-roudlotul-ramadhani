@@ -28,9 +28,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $exceptions->shouldRenderJsonWhen(function (Request $request): bool {
+            $routePrefix = trim((string) config('fortify.prefix'), '/');
+            $apiPattern = $routePrefix === '' ? 'api/*' : "{$routePrefix}/api/*";
+
+            return $request->is($apiPattern) || $request->expectsJson();
+        });
     })->create();
 
 // Auto-detect public path (useful for cPanel root deployments)

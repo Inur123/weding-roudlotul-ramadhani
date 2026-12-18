@@ -5,7 +5,16 @@ import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
+
+// Saat project di-mount di subpath (APP_PATH_PREFIX), aset build harus
+// disajikan dari /{prefix}/build/ agar tidak bentrok dengan project lain.
+const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
+const pathPrefix = (env.APP_PATH_PREFIX ?? '').replace(/^\/+|\/+$/g, '');
+
+if (!(env.ASSET_URL ?? '').trim() && pathPrefix !== '') {
+    process.env.ASSET_URL = `/${pathPrefix}`;
+}
 
 export default defineConfig({
     build: {

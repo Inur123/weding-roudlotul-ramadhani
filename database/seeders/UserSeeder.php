@@ -19,9 +19,9 @@ final class UserSeeder extends Seeder
     {
         $isLocal = app()->environment('local');
 
-        $name = trim((string) config('docker.seed_user.name'));
-        $email = Str::lower(trim((string) config('docker.seed_user.email')));
-        $password = (string) config('docker.seed_user.password');
+        $name = trim((string) config('app.seed_user.name'));
+        $email = Str::lower(trim((string) config('app.seed_user.email')));
+        $password = (string) config('app.seed_user.password');
 
         // Kalau local dan env belum diisi, pakai nilai dev default
         if ($isLocal) {

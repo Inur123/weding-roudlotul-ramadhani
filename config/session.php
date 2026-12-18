@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Str;
 
+$pathPrefix = trim((string) env('APP_PATH_PREFIX', ''), '/');
+
 return [
 
     /*
@@ -127,10 +129,9 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session',
-    ),
+    'cookie' => env('SESSION_COOKIE') ?: Str::slug(
+        $pathPrefix !== '' ? $pathPrefix : (string) env('APP_NAME', 'laravel'),
+    ).'-session',
 
     /*
     |--------------------------------------------------------------------------
@@ -140,10 +141,12 @@ return [
     | The session cookie path determines the path for which the cookie will
     | be regarded as available. Typically, this will be the root path of
     | your application, but you're free to change this when necessary.
+    | Jika SESSION_PATH kosong dan APP_PATH_PREFIX diisi, cookie otomatis
+    | dibatasi ke /{APP_PATH_PREFIX} agar terisolasi dari project lain.
     |
     */
 
-    'path' => env('SESSION_PATH', '/'),
+    'path' => env('SESSION_PATH') ?: ($pathPrefix !== '' ? "/{$pathPrefix}" : '/'),
 
     /*
     |--------------------------------------------------------------------------
