@@ -15,10 +15,22 @@
     @media (max-width: 960px) {
         .cover-art {
             min-height: 0;
-            height: 42vh;
+            height: 48vh;
+        }
+        .cover-art .garden-scene {
+            width: max(100%, 32vh);
         }
         .cover-editorial {
             min-height: 0;
+        }
+    }
+    @media (min-width: 600px) and (max-width: 960px) {
+        .cover-art {
+            height: 100vh;
+            min-height: 100vh;
+        }
+        .cover-art .garden-scene {
+            width: max(100%, 66.6667vh);
         }
     }
 }

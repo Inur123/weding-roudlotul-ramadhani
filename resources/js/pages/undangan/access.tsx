@@ -4,6 +4,11 @@ import { ProtectedText } from '@/components/protected-text';
 import { claim } from '@/routes/undangan';
 import { GardenScene } from './invitation-cover';
 import { invitation } from './invitation-data';
+import {
+    JavaneseCorner,
+    TruntumDivider,
+    TruntumRosette,
+} from './invitation-javanese';
 
 type Props = {
     guestName: string;
@@ -27,10 +32,23 @@ export default function InvitationAccess({
             <main className="garden-invitation">
                 <section className="garden-cover" aria-label="Akses undangan">
                     <div className="cover-editorial">
+                        <JavaneseCorner position="top-left" tone="raspberry" />
+                        <JavaneseCorner position="top-right" tone="raspberry" />
+                        <JavaneseCorner
+                            position="bottom-left"
+                            tone="raspberry"
+                        />
+                        <JavaneseCorner
+                            position="bottom-right"
+                            tone="raspberry"
+                        />
                         <span className="wedding-monogram">
-                            {invitation.monogram.first}
-                            <span>&</span>
-                            {invitation.monogram.second}
+                            <TruntumRosette size="md" ambient={false} />
+                            <span className="wedding-monogram__letters">
+                                {invitation.monogram.first}
+                                <span>&</span>
+                                {invitation.monogram.second}
+                            </span>
                         </span>
                         <p className="eyebrow">Sebuah undangan bahagia</p>
                         <ProtectedText as="h1">
@@ -42,6 +60,11 @@ export default function InvitationAccess({
                             <span>28</span>
                             <span>MARET 2027</span>
                         </div>
+                        <TruntumDivider
+                            tone="raspberry"
+                            className="cover-truntum"
+                            ambient={false}
+                        />
                         <div className="guest-letter">
                             <p>Kepada Bapak/Ibu/Saudara/i</p>
                             <strong translate="no">{guestName}</strong>

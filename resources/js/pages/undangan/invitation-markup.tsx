@@ -28,6 +28,12 @@ import {
 import { GardenScene, InvitationCover } from './invitation-cover';
 import { GardenOrnament, GardenPetals } from './invitation-atmosphere';
 import {
+    JavaneseCorner,
+    JavaneseGunungan,
+    TruntumDivider,
+    TruntumRosette,
+} from './invitation-javanese';
+import {
     MUSIC_PROGRESS_CIRCUMFERENCE,
     MUSIC_PROGRESS_RADIUS,
 } from './use-invitation-music';
@@ -40,14 +46,6 @@ const navigation = [
     { id: 'galeri', label: 'Galeri', icon: Images },
     { id: 'ucapan', label: 'RSVP', icon: MessageCircle },
 ];
-
-function SampleNote({
-    children = 'Data contoh · menunggu konfirmasi',
-}: {
-    children?: string;
-}) {
-    return <p className="sample-note">{children}</p>;
-}
 
 function CopyButton({
     value,
@@ -163,15 +161,24 @@ export function InvitationMarkup({
                                 {invitation.monogram.second}
                             </span>
                             <span>UNDANGAN PERNIKAHAN</span>
-                            <Flower2 size={20} />
+                            <TruntumRosette size="sm" />
                         </div>
                         <div className="welcome-copy">
+                            <JavaneseGunungan
+                                tone="raspberry"
+                                size={62}
+                                className="welcome-gunungan"
+                            />
                             <p className="eyebrow">Bismillahirrahmanirrahim</p>
                             <h1 ref={model.mainTitleRef} tabIndex={-1}>
                                 Bersama,
                                 <br />
                                 kita <em>bertumbuh.</em>
                             </h1>
+                            <TruntumDivider
+                                tone="raspberry"
+                                className="welcome-truntum"
+                            />
                             <p>
                                 Dengan memohon rahmat dan rida Allah SWT,
                                 <br />
@@ -193,7 +200,11 @@ export function InvitationMarkup({
                             <GardenScene />
                         </div>
                         <div className="quote-block" data-reveal>
-                            <Flower2 size={28} strokeWidth={1} />
+                            <JavaneseGunungan
+                                tone="raspberry"
+                                size={66}
+                                className="quote-gunungan"
+                            />
                             <blockquote>“{invitation.quote}”</blockquote>
                             <cite>{invitation.quoteSource}</cite>
                         </div>
@@ -207,60 +218,52 @@ export function InvitationMarkup({
                         <div className="section-heading" data-reveal>
                             <p className="eyebrow">Dua nama, satu doa</p>
                             <h2>Yang berbahagia</h2>
+                            <TruntumDivider tone="raspberry" />
                         </div>
-                        <div className="couple-portraits" data-reveal>
-                            <div className="couple-portrait couple-portrait--bride">
-                                <img
-                                    src={invitation.scene}
-                                    alt="Ilustrasi pengantin wanita sementara"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1536"
-                                />
-                            </div>
-                            <span className="couple-ampersand">&</span>
-                            <div className="couple-portrait couple-portrait--groom">
-                                <img
-                                    src={invitation.scene}
-                                    alt="Ilustrasi pengantin pria sementara"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1536"
-                                />
-                            </div>
-                        </div>
-                        <SampleNote>
-                            Ilustrasi sementara · akan diganti dari foto
-                            prewedding
-                        </SampleNote>
                         <div className="couple-details" data-reveal>
-                            <article>
+                            <article className="couple-person">
                                 <p className="eyebrow">Mempelai wanita</p>
                                 <ProtectedText as="h3">
-                                    {invitation.bride.first}
-                                    <br />
+                                    {invitation.bride.first}{' '}
                                     <em>{invitation.bride.last}</em>
                                 </ProtectedText>
-                                <p>
+                                <p className="couple-parents">
                                     Putri dari
                                     <br />
                                     <ProtectedText>
-                                        {invitation.bride.parents}
+                                        {invitation.bride.father}
+                                    </ProtectedText>
+                                    <br />
+                                    <ProtectedText>
+                                        &amp; {invitation.bride.mother}
                                     </ProtectedText>
                                 </p>
                             </article>
-                            <article>
+                            <div
+                                className="couple-connector"
+                                aria-hidden="true"
+                            >
+                                <span className="couple-connector__line" />
+                                <span className="couple-connector__amp">
+                                    &amp;
+                                </span>
+                                <span className="couple-connector__line" />
+                            </div>
+                            <article className="couple-person">
                                 <p className="eyebrow">Mempelai pria</p>
                                 <ProtectedText as="h3">
-                                    {invitation.groom.first}
-                                    <br />
+                                    {invitation.groom.first}{' '}
                                     <em>{invitation.groom.last}</em>
                                 </ProtectedText>
-                                <p>
+                                <p className="couple-parents">
                                     Putra dari
                                     <br />
                                     <ProtectedText>
-                                        {invitation.groom.parents}
+                                        {invitation.groom.father}
+                                    </ProtectedText>
+                                    <br />
+                                    <ProtectedText>
+                                        &amp; {invitation.groom.mother}
                                     </ProtectedText>
                                 </p>
                             </article>
@@ -278,6 +281,7 @@ export function InvitationMarkup({
                                 <br />
                                 <em>penuh bahagia.</em>
                             </h2>
+                            <TruntumDivider tone="olive" />
                             <p>
                                 Kehadiran dan doa Anda akan melengkapi
                                 <br />
@@ -294,7 +298,23 @@ export function InvitationMarkup({
                                     <span className="event-number">
                                         0{index + 1}
                                     </span>
-                                    <Flower2 size={30} strokeWidth={1} />
+                                    {index === 0 ? (
+                                        <JavaneseGunungan
+                                            tone="olive"
+                                            size={58}
+                                            className="event-gunungan"
+                                        />
+                                    ) : (
+                                        <Flower2 size={30} strokeWidth={1} />
+                                    )}
+                                    <JavaneseCorner
+                                        position="bottom-left"
+                                        tone="olive"
+                                    />
+                                    <JavaneseCorner
+                                        position="bottom-right"
+                                        tone="olive"
+                                    />
                                     <h3>{event.name}</h3>
                                     <div className="event-date">
                                         <span>{event.day}</span>
@@ -338,59 +358,27 @@ export function InvitationMarkup({
                     <section
                         id="galeri"
                         className="gallery-section section-spacing"
+                        aria-label="Galeri foto"
                     >
-                        <div className="section-heading" data-reveal>
-                            <p className="eyebrow">Potongan bahagia</p>
-                            <h2>
-                                Untuk <em>dikenang.</em>
-                            </h2>
-                            <p>
-                                Sebuah tempat untuk menyimpan
-                                <br />
-                                momen-momen kesayangan kami.
-                            </p>
-                        </div>
                         <div className="gallery-grid" data-reveal>
-                            <figure className="gallery-photo gallery-photo--one">
-                                <img
-                                    src={invitation.scene}
-                                    alt="Ilustrasi sementara untuk urutan foto 1, potret berdua"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1536"
-                                />
-                                <figcaption>
-                                    <span>01</span> Potret berdua
-                                </figcaption>
-                            </figure>
-                            <figure className="gallery-photo gallery-photo--two">
-                                <img
-                                    src={invitation.scene}
-                                    alt="Ilustrasi sementara untuk urutan foto 2, detail bunga"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1536"
-                                />
-                                <figcaption>
-                                    <span>02</span> Detail kecil
-                                </figcaption>
-                            </figure>
-                            <figure className="gallery-photo gallery-photo--three">
-                                <img
-                                    src={invitation.scene}
-                                    alt="Ilustrasi sementara untuk urutan foto 3, momen bersama"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1536"
-                                />
-                                <figcaption>
-                                    <span>03</span> Momen bersama
-                                </figcaption>
-                            </figure>
+                            {invitation.gallery.map((photo) => (
+                                <figure
+                                    key={photo.id}
+                                    className={`gallery-photo${photo.wide ? ' gallery-photo--wide' : ''} gallery-photo--tilt-${photo.tilt}`}
+                                >
+                                    <img
+                                        src={photo.src}
+                                        alt={photo.alt}
+                                        loading="lazy"
+                                        width={photo.width}
+                                        height={photo.height}
+                                    />
+                                    <figcaption>
+                                        <span>{photo.id}</span> {photo.caption}
+                                    </figcaption>
+                                </figure>
+                            ))}
                         </div>
-                        <SampleNote>
-                            Galeri ilustrasi sementara, belum foto prewedding.
-                        </SampleNote>
                     </section>
 
                     <section
@@ -406,6 +394,7 @@ export function InvitationMarkup({
                                 <br />
                                 <em>hadiah terindah.</em>
                             </h2>
+                            <TruntumDivider tone="raspberry" />
                             <p>
                                 Kehadiran dan doa restu sudah sangat berarti.
                                 <br />
@@ -662,7 +651,11 @@ export function InvitationMarkup({
 
                     <footer className="invitation-footer">
                         <GardenOrnament />
-                        <Flower2 size={36} strokeWidth={1} />
+                        <JavaneseGunungan
+                            tone="cream"
+                            size={68}
+                            className="footer-gunungan"
+                        />
                         <p className="eyebrow">Dengan cinta & rasa syukur</p>
                         <ProtectedText as="h2">
                             {invitation.bride.short}

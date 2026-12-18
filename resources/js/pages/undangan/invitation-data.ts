@@ -1,6 +1,12 @@
-import gardenScene from '../../../images/wedding-garden.jpg';
 import gardenStage from '../../../images/wedding-stage.jpg';
+import gardenStageFrame from '../../../images/wedding-stage-frame.webp';
 import coupleLayer from '../../../images/wedding-couple.webp';
+import gallery01 from '../../../images/prewedding/galeri-01.jpg';
+import gallery02 from '../../../images/prewedding/galeri-02.jpg';
+import gallery03 from '../../../images/prewedding/galeri-03.jpg';
+import gallery04 from '../../../images/prewedding/galeri-04.jpg';
+import gallery05 from '../../../images/prewedding/galeri-05.jpg';
+import gallery06 from '../../../images/prewedding/galeri-06.jpg';
 
 export type Attendance = 'hadir' | 'tidak' | 'belum';
 export type Wish = {
@@ -20,22 +26,86 @@ export const invitation = {
         first: 'Roudlotul',
         last: 'Fadiyah',
         full: 'Roudlotul Fadiyah',
-        parents: 'Bapak M. Ainur Rofik & Ibu Latifatun Dzikriyah',
+        father: 'Bapak M. Ainur Rofik',
+        mother: 'Ibu Latifatun Dzikriyah',
     },
     groom: {
         short: 'Rama',
         first: 'Ramadani',
         last: 'Abdullah',
         full: 'Ramadani Abdullah',
-        parents: 'Bapak Supriyadi & Ibu Ida Khoiriyah',
+        father: 'Bapak Supriyadi',
+        mother: 'Ibu Ida Khoiriyah',
     },
     monogram: {
         first: 'D',
         second: 'R',
     },
-    scene: gardenScene,
     stage: gardenStage,
+    stageFrame: gardenStageFrame,
     couple: coupleLayer,
+    gallery: [
+        {
+            id: '01',
+            src: gallery01,
+            alt: 'Potret berdua Roudlotul dan Ramadani dalam busana adat Jawa hitam emas',
+            caption: 'Potret berdua',
+            wide: true,
+            tilt: 'left' as const,
+            width: 1400,
+            height: 933,
+        },
+        {
+            id: '02',
+            src: gallery02,
+            alt: 'Roudlotul dan Ramadani berpose hangat dengan payung tradisional berlatar senja keemasan',
+            caption: 'Hangat bersama',
+            wide: false,
+            tilt: 'left' as const,
+            width: 1000,
+            height: 1250,
+        },
+        {
+            id: '03',
+            src: gallery03,
+            alt: 'Roudlotul dan Ramadani duduk bersimpuh saling menggenggam tangan dalam busana adat Jawa',
+            caption: 'Dalam doa',
+            wide: false,
+            tilt: 'right' as const,
+            width: 1000,
+            height: 1250,
+        },
+        {
+            id: '04',
+            src: gallery04,
+            alt: 'Roudlotul memegang kipas lipat berdiri di samping Ramadani di kursi ukir Jawa',
+            caption: 'Senyum berdua',
+            wide: false,
+            tilt: 'left' as const,
+            width: 1000,
+            height: 1250,
+        },
+        {
+            id: '05',
+            src: gallery05,
+            alt: 'Potret berdiri penuh Roudlotul dan Ramadani mengenakan kebaya beludru dan beskap',
+            caption: 'Langkah searah',
+            wide: false,
+            tilt: 'right' as const,
+            width: 1000,
+            height: 1250,
+        },
+        {
+            id: '06',
+            src: gallery06,
+            alt: 'Ramadani berdiri mendampingi Roudlotul yang duduk anggun di kursi ukir Jawa',
+            caption: 'Harmoni Jawa',
+            wide: true,
+            tilt: 'right' as const,
+            width: 1400,
+            height: 933,
+        },
+    ],
     quote: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.',
     quoteSource: 'Q.S. Ar-Rum : 21',
     events: [

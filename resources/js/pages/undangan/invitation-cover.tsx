@@ -9,6 +9,11 @@ import {
     GardenButterfly,
     GardenPetals,
 } from './invitation-atmosphere';
+import {
+    JavaneseCorner,
+    TruntumDivider,
+    TruntumRosette,
+} from './invitation-javanese';
 
 export function GardenScene({
     className = '',
@@ -60,11 +65,34 @@ export function GardenScene({
                         onLoad={priority ? dismissInvitationLoader : undefined}
                         onError={priority ? dismissInvitationLoader : undefined}
                     />
+                    {gates && (
+                        <>
+                            <div className="garden-gates" aria-hidden="true">
+                                <div className="garden-gate garden-gate--left">
+                                    <span>{invitation.monogram.first}</span>
+                                </div>
+                                <div className="garden-gate garden-gate--right">
+                                    <span>{invitation.monogram.second}</span>
+                                </div>
+                                <span className="gate-seal">&</span>
+                            </div>
+                            <img
+                                className="garden-scene__frame"
+                                src={invitation.stageFrame}
+                                alt=""
+                                aria-hidden="true"
+                                width="1024"
+                                height="1536"
+                                fetchPriority={priority ? 'high' : 'auto'}
+                                loading={priority ? 'eager' : 'lazy'}
+                            />
+                        </>
+                    )}
                 </div>
                 <div className="garden-scene__couple">
                     <img
                         src={invitation.couple}
-                        alt="Ilustrasi sementara Dotul dan Rama dalam busana pernikahan"
+                        alt="Ilustrasi Dotul dan Rama dalam busana pernikahan"
                         width="1024"
                         height="1536"
                         loading={priority ? 'eager' : 'lazy'}
@@ -83,17 +111,6 @@ export function GardenScene({
                 <GardenButterfly className="garden-butterfly--two" />
                 <GardenBloom className="scene-bloom scene-bloom--left" />
                 <GardenBloom className="scene-bloom scene-bloom--right" />
-                {gates && (
-                    <div className="garden-gates" aria-hidden="true">
-                        <div className="garden-gate garden-gate--left">
-                            <span>{invitation.monogram.first}</span>
-                        </div>
-                        <div className="garden-gate garden-gate--right">
-                            <span>{invitation.monogram.second}</span>
-                        </div>
-                        <span className="gate-seal">&</span>
-                    </div>
-                )}
             </div>
         </div>
     );
@@ -113,14 +130,21 @@ export function InvitationCover({
             aria-label="Sampul undangan"
         >
             <div className="cover-editorial">
+                <JavaneseCorner position="top-left" tone="raspberry" />
+                <JavaneseCorner position="top-right" tone="raspberry" />
+                <JavaneseCorner position="bottom-left" tone="raspberry" />
+                <JavaneseCorner position="bottom-right" tone="raspberry" />
                 <a
                     className="wedding-monogram"
                     href="#cover"
                     aria-label="Dotul dan Rama"
                 >
-                    {invitation.monogram.first}
-                    <span>&</span>
-                    {invitation.monogram.second}
+                    <TruntumRosette size="md" ambient={false} />
+                    <span className="wedding-monogram__letters">
+                        {invitation.monogram.first}
+                        <span>&</span>
+                        {invitation.monogram.second}
+                    </span>
                 </a>
                 <p className="eyebrow">Sebuah undangan bahagia</p>
                 <ProtectedText as="h1">
@@ -132,6 +156,11 @@ export function InvitationCover({
                     <span>28</span>
                     <span>MARET 2027</span>
                 </div>
+                <TruntumDivider
+                    tone="raspberry"
+                    className="cover-truntum"
+                    ambient={false}
+                />
                 <div className="guest-letter">
                     <p>Kepada Bapak/Ibu/Saudara/i</p>
                     <strong translate="no">{guestName}</strong>
