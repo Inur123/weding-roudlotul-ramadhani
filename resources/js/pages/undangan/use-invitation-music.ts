@@ -25,10 +25,9 @@ export function useInvitationMusic() {
             Number.isFinite(duration) && duration > 0
                 ? Math.min(Math.max(currentTime / duration, 0), 1)
                 : 0;
+        const offset = MUSIC_PROGRESS_CIRCUMFERENCE * (1 - ratio);
 
-        ring.style.strokeDashoffset = String(
-            MUSIC_PROGRESS_CIRCUMFERENCE * (1 - ratio),
-        );
+        ring.style.strokeDashoffset = offset.toFixed(2);
         ring.style.opacity = ratio > 0.001 ? '1' : '0';
     }, []);
 
@@ -136,20 +135,15 @@ export function useInvitationMusic() {
     }, [stop, syncProgress]);
 
     useEffect(() => {
+        syncProgress();
         if (!playing) {
-            syncProgress();
             return;
         }
 
-        let frame = 0;
-        const tick = () => {
-            syncProgress();
-            frame = window.requestAnimationFrame(tick);
-        };
-        frame = window.requestAnimationFrame(tick);
+        const interval = window.setInterval(syncProgress, 100);
 
         return () => {
-            window.cancelAnimationFrame(frame);
+            window.clearInterval(interval);
         };
     }, [playing, syncProgress]);
 

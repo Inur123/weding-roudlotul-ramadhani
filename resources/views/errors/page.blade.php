@@ -22,10 +22,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light only">
+        <meta name="supported-color-schemes" content="light">
+        <meta name="theme-color" content="#fff9ed">
         <meta name="robots" content="noindex, nofollow">
         <title>{{ $statusCode }} — {{ $details[0] }} | Dotul &amp; Rama</title>
         <style>
             *, *::before, *::after { box-sizing: border-box; }
+            :root, html, body { color-scheme: light; color-scheme: only light; }
             html { background: #fff9ed; }
             body { margin: 0; color: #442d34; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
             main { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 48px 20px; }

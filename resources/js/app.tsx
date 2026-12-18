@@ -1,12 +1,14 @@
-import 'core-js/stable';
+import 'core-js/actual/array/at';
+import 'core-js/actual/array/find-last';
+import 'core-js/actual/array/find-last-index';
+import 'core-js/actual/array/to-reversed';
+import 'core-js/actual/array/to-sorted';
+import 'core-js/actual/object/has-own';
+import 'core-js/actual/structured-clone';
 import { createInertiaApp } from '@inertiajs/react';
 import AppErrorBoundary from '@/components/app-error-boundary';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
-import AuthLayout from '@/layouts/auth-layout';
-import SettingsLayout from '@/layouts/settings/layout';
+import { AppLayout, AuthLayout, SettingsLayout } from '@/layouts/lazy-layouts';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -32,19 +34,11 @@ void createInertiaApp({
     },
     strictMode: true,
     withApp(app) {
-        return (
-            <AppErrorBoundary>
-                <TooltipProvider delayDuration={0}>
-                    {app}
-                    <Toaster />
-                </TooltipProvider>
-            </AppErrorBoundary>
-        );
+        return <AppErrorBoundary>{app}</AppErrorBoundary>;
     },
     progress: {
         color: '#4B5563',
     },
 });
 
-// This will set light / dark mode on load...
 initializeTheme();

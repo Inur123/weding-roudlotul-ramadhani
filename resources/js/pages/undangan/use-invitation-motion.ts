@@ -26,12 +26,32 @@ export function useInvitationMotion(
                       { rootMargin: '50px' },
                   )
                 : null;
-        root.querySelectorAll('[data-ambient]').forEach((element) => {
-            if (observer) observer.observe(element);
-            else element.classList.add('is-in-view');
-        });
+        const observeAmbient = () => {
+            observer?.disconnect();
+            root.querySelectorAll('[data-ambient]').forEach((element) => {
+                if (observer) observer.observe(element);
+                else element.classList.add('is-in-view');
+            });
+        };
+        observeAmbient();
+
+        const media = window.matchMedia('(max-width: 960px)');
+        const onBreakpointChange = () => {
+            window.requestAnimationFrame(observeAmbient);
+        };
+        if (typeof media.addEventListener === 'function') {
+            media.addEventListener('change', onBreakpointChange);
+        } else {
+            media.addListener(onBreakpointChange);
+        }
+
         return () => {
             observer?.disconnect();
+            if (typeof media.removeEventListener === 'function') {
+                media.removeEventListener('change', onBreakpointChange);
+            } else {
+                media.removeListener(onBreakpointChange);
+            }
             document.removeEventListener('visibilitychange', updateVisibility);
             delete root.dataset.tabHidden;
         };

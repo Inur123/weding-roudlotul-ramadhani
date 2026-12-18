@@ -17,7 +17,7 @@ export type Wish = {
 };
 
 const venueAddress =
-    'Gesing, Randupitu, Kec. Gempol, Pasuruan, Jawa Timur 67155';
+    'Babat, Randupitu, Kec. Gempol, Pasuruan, Jawa Timur 67155';
 const venueMapsUrl = 'https://share.google/mxBkoxAhuduii7tFc';
 
 export const invitation = {

@@ -9,6 +9,7 @@ import {
 import { index as indexRsvp, store as storeRsvp } from '@/routes/api/rsvp';
 import { opened as markInvitationOpened } from '@/routes/undangan';
 import type { Attendance, Wish } from './invitation-data';
+import { onInvitationLoaderDismissed } from './invitation-loader';
 import { useInvitationMusic } from './use-invitation-music';
 import { useInvitationMotion } from './use-invitation-motion';
 
@@ -69,29 +70,84 @@ export function useInvitation(
 
     useEffect(() => {
         if (!autoOpen) return;
-        const startAutoOpen = () => startInvitation(true);
-        const image = document.getElementById(
-            'cover-portrait',
-        ) as HTMLImageElement | null;
-        if (image?.complete) {
-            startAutoOpen();
-        } else {
-            image?.addEventListener('load', startAutoOpen, { once: true });
-            return () => image?.removeEventListener('load', startAutoOpen);
-        }
+        let cancelled = false;
+        const cleanups: Array<() => void> = [];
+        const images = Array.from(
+            document.querySelectorAll<HTMLImageElement>(
+                'img[data-cover-critical]',
+            ),
+        );
+
+        const waitForImages = Promise.all(
+            images.map(
+                (img) =>
+                    new Promise<void>((resolve) => {
+                        const finish = () => {
+                            if (
+                                typeof img.decode === 'function' &&
+                                img.naturalWidth > 0
+                            ) {
+                                void img.decode().then(
+                                    () => resolve(),
+                                    () => resolve(),
+                                );
+                                return;
+                            }
+                            resolve();
+                        };
+
+                        if (img.complete) {
+                            finish();
+                            return;
+                        }
+
+                        const onSettled = () => {
+                            img.removeEventListener('load', onSettled);
+                            img.removeEventListener('error', onSettled);
+                            finish();
+                        };
+
+                        img.addEventListener('load', onSettled, { once: true });
+                        img.addEventListener('error', onSettled, {
+                            once: true,
+                        });
+                        cleanups.push(() => {
+                            img.removeEventListener('load', onSettled);
+                            img.removeEventListener('error', onSettled);
+                        });
+                    }),
+            ),
+        );
+
+        const unsubscribeLoader = onInvitationLoaderDismissed(() => {
+            void waitForImages.then(() => {
+                if (!cancelled) {
+                    startInvitation(true);
+                }
+            });
+        });
+
+        return () => {
+            cancelled = true;
+            unsubscribeLoader();
+            cleanups.forEach((cleanup) => cleanup());
+        };
     }, []);
 
     useEffect(() => {
-        const previousOverflow = document.body.style.overflow;
-        if (coverPhase !== 'open') document.body.style.overflow = 'hidden';
-        else mainTitleRef.current?.focus({ preventScroll: true });
+        if (coverPhase !== 'open') {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+            mainTitleRef.current?.focus({ preventScroll: true });
+        }
         if (coverPhase === 'exiting') {
             rootRef.current
                 ?.querySelector<HTMLButtonElement>('.opening-skip')
                 ?.focus({ preventScroll: true });
         }
         return () => {
-            document.body.style.overflow = previousOverflow;
+            document.body.style.overflow = '';
         };
     }, [coverPhase]);
 
@@ -104,20 +160,22 @@ export function useInvitation(
 
     useEffect(() => {
         if (coverPhase !== 'open') return;
+        const sectionIds = ['beranda', 'mempelai', 'acara', 'galeri', 'ucapan'];
+        const sections = sectionIds
+            .map((id) => ({ id, element: document.getElementById(id) }))
+            .filter(
+                (item): item is { id: string; element: HTMLElement } =>
+                    item.element !== null,
+            );
         let frame = 0;
         const update = () => {
+            const threshold = window.innerHeight * 0.45;
             let current = 'beranda';
-            ['beranda', 'mempelai', 'acara', 'galeri', 'ucapan'].forEach(
-                (id) => {
-                    const section = document.getElementById(id);
-                    if (
-                        section &&
-                        section.getBoundingClientRect().top <=
-                            window.innerHeight * 0.45
-                    )
-                        current = id;
-                },
-            );
+            for (const { id, element } of sections) {
+                if (element.getBoundingClientRect().top <= threshold) {
+                    current = id;
+                }
+            }
             setActiveSection(current);
             frame = 0;
         };
@@ -127,7 +185,7 @@ export function useInvitation(
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             window.removeEventListener('scroll', onScroll);
-            cancelAnimationFrame(frame);
+            if (frame) cancelAnimationFrame(frame);
         };
     }, [coverPhase]);
 

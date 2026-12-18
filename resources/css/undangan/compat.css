@@ -1,16 +1,15 @@
-@supports not (overflow: clip) {
-    .garden-invitation {
-        overflow: hidden;
-    }
-}
-
 @supports not (height: 100svh) {
     .cover-editorial,
     .cover-art {
         min-height: 100vh;
     }
+    .cover-art,
     .invitation-aside {
         height: 100vh;
+    }
+    .cover-art .garden-scene,
+    .invitation-aside .garden-scene {
+        width: max(100%, 66.6667vh);
     }
     @media (max-width: 960px) {
         .cover-art {
@@ -24,9 +23,29 @@
             min-height: 0;
         }
     }
+    @media (max-width: 599px) and (max-height: 780px) {
+        .cover-art {
+            height: 44vh;
+        }
+        .cover-art .garden-scene {
+            width: max(100%, 29.4vh);
+        }
+    }
     @media (min-width: 600px) and (max-width: 960px) {
+        .cover-editorial,
+        .cover-art {
+            min-height: 100vh;
+        }
         .cover-art {
             height: 100vh;
+        }
+        .cover-art .garden-scene {
+            width: max(100%, 66.6667vh);
+        }
+    }
+    @media (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
+        .cover-editorial,
+        .cover-art {
             min-height: 100vh;
         }
         .cover-art .garden-scene {

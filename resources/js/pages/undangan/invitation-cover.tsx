@@ -1,5 +1,10 @@
 import { ArrowUpRight, MailOpen } from 'lucide-react';
-import { useRef, type CSSProperties, type PointerEvent } from 'react';
+import {
+    useEffect,
+    useRef,
+    type CSSProperties,
+    type PointerEvent,
+} from 'react';
 import { ProtectedText } from '@/components/protected-text';
 import { invitation } from './invitation-data';
 import { dismissInvitationLoader } from './invitation-loader';
@@ -25,23 +30,137 @@ export function GardenScene({
     gates?: boolean;
 }) {
     const sceneRef = useRef<HTMLDivElement>(null);
+    const stageImgRef = useRef<HTMLImageElement>(null);
+    const frameImgRef = useRef<HTMLImageElement>(null);
+    const coupleImgRef = useRef<HTMLImageElement>(null);
+    const tiltFrameRef = useRef(0);
+    const pointerRef = useRef<{ x: number; y: number } | null>(null);
+
+    useEffect(() => {
+        if (!priority) return;
+
+        let cancelled = false;
+        let raf1 = 0;
+        let raf2 = 0;
+        let fontTimer = 0;
+        const cleanups: Array<() => void> = [];
+
+        const criticalImages = [
+            stageImgRef.current,
+            gates ? frameImgRef.current : null,
+            coupleImgRef.current,
+        ].filter((img): img is HTMLImageElement => img !== null);
+
+        const waitForImage = (img: HTMLImageElement): Promise<void> =>
+            new Promise((resolve) => {
+                const decodeAndResolve = () => {
+                    if (
+                        typeof img.decode === 'function' &&
+                        img.naturalWidth > 0
+                    ) {
+                        void img.decode().then(
+                            () => resolve(),
+                            () => resolve(),
+                        );
+                        return;
+                    }
+                    resolve();
+                };
+
+                if (img.complete) {
+                    decodeAndResolve();
+                    return;
+                }
+
+                const onSettled = () => {
+                    img.removeEventListener('load', onSettled);
+                    img.removeEventListener('error', onSettled);
+                    decodeAndResolve();
+                };
+
+                img.addEventListener('load', onSettled, { once: true });
+                img.addEventListener('error', onSettled, { once: true });
+                cleanups.push(() => {
+                    img.removeEventListener('load', onSettled);
+                    img.removeEventListener('error', onSettled);
+                });
+            });
+
+        const waitForImages = Promise.all(criticalImages.map(waitForImage));
+
+        const waitForFonts =
+            'fonts' in document && document.fonts?.ready
+                ? Promise.race([
+                      document.fonts.ready.catch(() => undefined),
+                      new Promise<void>((resolve) => {
+                          fontTimer = window.setTimeout(resolve, 2500);
+                      }),
+                  ])
+                : Promise.resolve();
+
+        void Promise.all([waitForImages, waitForFonts]).then(() => {
+            if (cancelled) return;
+            // Tunggu 2 frame agar seluruh layer sampul dan font sudah benar-benar
+            // ter-paint penuh di belakang overlay sebelum layar loading memudar.
+            raf1 = window.requestAnimationFrame(() => {
+                raf2 = window.requestAnimationFrame(() => {
+                    if (!cancelled) {
+                        dismissInvitationLoader();
+                    }
+                });
+            });
+        });
+
+        return () => {
+            cancelled = true;
+            cleanups.forEach((cleanup) => cleanup());
+            if (fontTimer) window.clearTimeout(fontTimer);
+            if (raf1) window.cancelAnimationFrame(raf1);
+            if (raf2) window.cancelAnimationFrame(raf2);
+        };
+    }, [priority, gates]);
+
+    useEffect(
+        () => () => {
+            if (tiltFrameRef.current) {
+                window.cancelAnimationFrame(tiltFrameRef.current);
+            }
+        },
+        [],
+    );
+
     const tilt = (event: PointerEvent<HTMLDivElement>) => {
         if (
             event.pointerType !== 'mouse' ||
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
         )
             return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        sceneRef.current?.style.setProperty(
-            '--rotate-y',
-            `${((event.clientX - bounds.left) / bounds.width - 0.5) * 7}deg`,
-        );
-        sceneRef.current?.style.setProperty(
-            '--rotate-x',
-            `${-((event.clientY - bounds.top) / bounds.height - 0.5) * 5}deg`,
-        );
+        const target = event.currentTarget;
+        pointerRef.current = { x: event.clientX, y: event.clientY };
+        if (tiltFrameRef.current) return;
+        tiltFrameRef.current = window.requestAnimationFrame(() => {
+            tiltFrameRef.current = 0;
+            const point = pointerRef.current;
+            const depth = sceneRef.current;
+            if (!point || !depth) return;
+            const bounds = target.getBoundingClientRect();
+            if (!bounds.width || !bounds.height) return;
+            depth.style.setProperty(
+                '--rotate-y',
+                `${((point.x - bounds.left) / bounds.width - 0.5) * 7}deg`,
+            );
+            depth.style.setProperty(
+                '--rotate-x',
+                `${-((point.y - bounds.top) / bounds.height - 0.5) * 5}deg`,
+            );
+        });
     };
     const reset = () => {
+        if (tiltFrameRef.current) {
+            window.cancelAnimationFrame(tiltFrameRef.current);
+            tiltFrameRef.current = 0;
+        }
+        pointerRef.current = null;
         sceneRef.current?.style.setProperty('--rotate-y', '0deg');
         sceneRef.current?.style.setProperty('--rotate-x', '0deg');
     };
@@ -55,15 +174,16 @@ export function GardenScene({
             <div className="garden-scene__depth" ref={sceneRef}>
                 <div className="garden-scene__stage" data-loop>
                     <img
+                        ref={stageImgRef}
                         id={priority ? 'cover-portrait' : undefined}
+                        data-cover-critical={priority ? '' : undefined}
                         src={invitation.stage}
                         alt="Gerbang ivory tiga dimensi dengan bunga merah muda dan taman pistachio"
-                        width="1024"
-                        height="1536"
+                        width="900"
+                        height="1350"
+                        decoding={priority ? 'sync' : 'async'}
                         fetchPriority={priority ? 'high' : 'auto'}
                         loading={priority ? 'eager' : 'lazy'}
-                        onLoad={priority ? dismissInvitationLoader : undefined}
-                        onError={priority ? dismissInvitationLoader : undefined}
                     />
                     {gates && (
                         <>
@@ -77,12 +197,15 @@ export function GardenScene({
                                 <span className="gate-seal">&</span>
                             </div>
                             <img
+                                ref={frameImgRef}
+                                data-cover-critical={priority ? '' : undefined}
                                 className="garden-scene__frame"
                                 src={invitation.stageFrame}
                                 alt=""
                                 aria-hidden="true"
-                                width="1024"
-                                height="1536"
+                                width="900"
+                                height="1350"
+                                decoding={priority ? 'sync' : 'async'}
                                 fetchPriority={priority ? 'high' : 'auto'}
                                 loading={priority ? 'eager' : 'lazy'}
                             />
@@ -91,10 +214,14 @@ export function GardenScene({
                 </div>
                 <div className="garden-scene__couple">
                     <img
+                        ref={coupleImgRef}
+                        data-cover-critical={priority ? '' : undefined}
                         src={invitation.couple}
                         alt="Ilustrasi Dotul dan Rama dalam busana pernikahan"
-                        width="1024"
-                        height="1536"
+                        width="640"
+                        height="960"
+                        decoding={priority ? 'sync' : 'async'}
+                        fetchPriority={priority ? 'high' : 'auto'}
                         loading={priority ? 'eager' : 'lazy'}
                         data-loop
                     />

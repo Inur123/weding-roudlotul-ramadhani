@@ -244,3 +244,17 @@ test('invitation document language stays Indonesian regardless of the applicatio
         ->assertSee('<meta http-equiv="content-language" content="id">', false)
         ->assertDontSee('<html lang="en"', false);
 })->with(['en', 'id']);
+
+test('all pages enforce light-only mode even when a dark appearance cookie is present', function () {
+    $guest = Guest::factory()->create(['name' => 'Dotul']);
+
+    foreach ([route('undangan', ['to' => $guest->slug]), route('login')] as $url) {
+        $this->withCookie('appearance', 'dark')
+            ->get($url)
+            ->assertOk()
+            ->assertSee('<meta name="color-scheme" content="light only">', false)
+            ->assertSee('<meta name="supported-color-schemes" content="light">', false)
+            ->assertDontSee('class="dark"', false)
+            ->assertDontSee('prefers-color-scheme: dark', false);
+    }
+});

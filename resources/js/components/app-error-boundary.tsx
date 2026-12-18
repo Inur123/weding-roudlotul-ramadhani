@@ -13,25 +13,92 @@ export default class AppErrorBoundary extends Component<Props, State> {
     render(): ReactNode {
         if (this.state.hasError) {
             return (
-                <main className="flex min-h-screen items-center justify-center bg-[#fff9ed] px-5 py-12 text-[#442d34]">
-                    <section className="w-full max-w-md rounded-2xl border border-[#e6c8cf] bg-[#fffdf5] px-7 py-10 shadow-[0_18px_50px_rgba(83,43,28,0.07)] sm:px-10">
+                <main
+                    style={{
+                        minHeight: '100vh',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '48px 20px',
+                        background: '#fff9ed',
+                        color: '#442d34',
+                        fontFamily:
+                            "'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
+                        boxSizing: 'border-box',
+                    }}
+                >
+                    <section
+                        style={{
+                            width: '100%',
+                            maxWidth: '448px',
+                            padding: '40px 28px',
+                            border: '1px solid #e6c8cf',
+                            borderRadius: '16px',
+                            background: '#fffdf5',
+                            boxShadow: '0 18px 50px rgba(83, 43, 28, .07)',
+                            boxSizing: 'border-box',
+                        }}
+                    >
                         <div
-                            className="mb-8 h-1 w-12 rounded-full bg-[#8e2948]"
+                            style={{
+                                width: '48px',
+                                height: '4px',
+                                marginBottom: '32px',
+                                borderRadius: '99px',
+                                background: '#8e2948',
+                            }}
                             aria-hidden="true"
                         />
-                        <p className="text-xs font-semibold tracking-[0.25em] text-[#8e2948] uppercase">
+                        <p
+                            style={{
+                                margin: 0,
+                                color: '#8e2948',
+                                fontSize: '12px',
+                                fontWeight: 600,
+                                letterSpacing: '0.25em',
+                                textTransform: 'uppercase',
+                            }}
+                        >
                             Undangan pernikahan
                         </p>
-                        <h1 className="mt-5 font-serif text-2xl font-semibold">
+                        <h1
+                            style={{
+                                margin: '20px 0 0',
+                                fontFamily:
+                                    "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif",
+                                fontSize: '24px',
+                                fontWeight: 600,
+                                lineHeight: 1.25,
+                            }}
+                        >
                             Halaman tidak dapat ditampilkan
                         </h1>
-                        <p className="mt-3 text-sm leading-7 text-[#786269]">
+                        <p
+                            style={{
+                                margin: '12px 0 0',
+                                color: '#786269',
+                                fontSize: '14px',
+                                lineHeight: '28px',
+                            }}
+                        >
                             Coba muat ulang halaman. Jika masih gagal, hubungi
                             pengelola undangan.
                         </p>
                         <button
                             type="button"
-                            className="mt-5 min-h-11 text-sm font-semibold text-[#8e2948] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8e2948]"
+                            style={{
+                                marginTop: '20px',
+                                minHeight: '44px',
+                                border: 0,
+                                padding: 0,
+                                background: 'transparent',
+                                color: '#8e2948',
+                                fontSize: '14px',
+                                fontWeight: 600,
+                                textDecoration: 'underline',
+                                textUnderlineOffset: '4px',
+                                cursor: 'pointer',
+                            }}
                             onClick={() => window.location.reload()}
                         >
                             Muat ulang

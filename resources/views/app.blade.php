@@ -5,45 +5,47 @@
     // tidak boleh mengikuti APP_LOCALE agar browser tidak salah mendeteksi dan
     // menawarkan terjemahan. Hanya halaman starter "welcome" yang berbahasa Inggris.
     $documentLanguage = ($page['component'] ?? null) === 'welcome' ? 'en' : 'id';
+    $isPublicInvitation = in_array($page['component'] ?? null, ['undangan/index', 'undangan/access'], true);
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ $documentLanguage }}" @class(['dark' => ($page['component'] ?? null) !== 'undangan/index' && ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ $documentLanguage }}">
     <head>
         @php
             $invitationGuestName = data_get($page, 'props.guestName');
             $invitationCoverImage = InvitationAssets::coverImageUrl();
             $invitationShareImage = InvitationAssets::shareImageUrl();
+            $invitationStageImage = InvitationAssets::stageImageUrl();
+            $invitationStageFrameImage = InvitationAssets::stageFrameImageUrl();
+            $invitationCoupleImage = InvitationAssets::coupleImageUrl();
             $invitationStyles = InvitationAssets::styleUrls();
         @endphp
 
         <meta charset="utf-8">
         <meta http-equiv="content-language" content="{{ $documentLanguage }}">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light only">
+        <meta name="supported-color-schemes" content="light">
+        <meta name="theme-color" content="{{ $isPublicInvitation ? '#fff9ed' : '#ffffff' }}">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        {{-- Force light mode across all devices and prevent OS/browser dark mode overrides --}}
         <script>
             (function() {
-                const appearance = '{{ ($page['component'] ?? null) === 'undangan/index' ? 'light' : ($appearance ?? 'system') }}';
-
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        {{-- Inline style to lock light color-scheme and prevent dark background flash --}}
         <style>
-            html {
-                background-color: oklch(1 0 0);
+            :root, html, body {
+                color-scheme: light;
+                color-scheme: only light;
             }
 
-            html.dark {
-                background-color: oklch(0.145 0 0);
+            html {
+                background-color: #ffffff;
+                background-color: oklch(1 0 0);
             }
         </style>
 
@@ -63,13 +65,14 @@
             }
         </style>
 
-        @if (($page['component'] ?? null) === 'undangan/index')
-            <meta name="color-scheme" content="light" data-inertia="color-scheme">
-            <meta name="supported-color-schemes" content="light" data-inertia="supported-color-schemes">
+        @if ($isPublicInvitation)
+            <link rel="preload" as="image" href="{{ $invitationStageImage }}" fetchpriority="high">
+            <link rel="preload" as="image" href="{{ $invitationStageFrameImage }}" fetchpriority="high">
+            <link rel="preload" as="image" href="{{ $invitationCoupleImage }}" fetchpriority="high">
             <link rel="stylesheet" href="{{ $invitationStyles['style'] }}" data-inertia="invitation-style">
             <link rel="stylesheet" href="{{ $invitationStyles['compat'] }}" data-inertia="invitation-compat">
             <style>
-                html, html.dark, body {
+                html, body {
                     background-color: #fff9ed;
                     color-scheme: light;
                     color-scheme: only light;
@@ -157,7 +160,7 @@
                             loader.parentNode.removeChild(loader);
                         }
                     }, 300);
-                }, 10000);
+                }, 25000);
             </script>
         @endif
 
@@ -181,13 +184,17 @@
         @fonts
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @if ($isPublicInvitation)
+            @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @else
+            @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @endif
         <x-inertia::head>
             <title>Dotul & Rama</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
-        @if (($page['component'] ?? null) === 'undangan/index')
+        @if ($isPublicInvitation)
             <div id="invitation-boot-loader" role="status" aria-live="polite">
                 <div class="invitation-boot-loader__content">
                     <div class="invitation-boot-loader__spinner" aria-hidden="true"></div>
@@ -218,6 +225,12 @@
 
                 window.setTimeout(function () {
                     if (!app.firstElementChild) {
+                        var loader = document.getElementById('invitation-boot-loader');
+
+                        if (loader && loader.parentNode) {
+                            loader.parentNode.removeChild(loader);
+                        }
+
                         error.hidden = false;
                     }
                 }, 10000);

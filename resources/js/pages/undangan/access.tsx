@@ -26,8 +26,16 @@ export default function InvitationAccess({
     return (
         <>
             <Head title="Undangan Pernikahan">
-                <link rel="stylesheet" href={invitationAssets.style} />
-                <link rel="stylesheet" href={invitationAssets.compat} />
+                <link
+                    head-key="invitation-style"
+                    rel="stylesheet"
+                    href={invitationAssets.style}
+                />
+                <link
+                    head-key="invitation-compat"
+                    rel="stylesheet"
+                    href={invitationAssets.compat}
+                />
             </Head>
             <main className="garden-invitation">
                 <section className="garden-cover" aria-label="Akses undangan">
@@ -75,8 +83,8 @@ export default function InvitationAccess({
                             </p>
                         </div>
                         {locked ? (
-                            <p className="mt-5 flex max-w-sm items-start gap-2 text-sm text-[#702339]">
-                                <LockKeyhole className="mt-0.5 size-4 shrink-0" />
+                            <p className="access-locked">
+                                <LockKeyhole size={16} />
                                 Hubungi pengirim undangan agar akses browser
                                 Anda direset.
                             </p>
@@ -84,7 +92,7 @@ export default function InvitationAccess({
                             <Form
                                 action={claim().url}
                                 method={claim().method}
-                                className="mt-5"
+                                className="access-form"
                             >
                                 {({ processing, errors }) => (
                                     <>
@@ -106,7 +114,7 @@ export default function InvitationAccess({
                                         </button>
                                         {errors.access && (
                                             <p
-                                                className="form-error mt-3"
+                                                className="form-error access-error"
                                                 role="alert"
                                             >
                                                 {errors.access}
@@ -121,7 +129,7 @@ export default function InvitationAccess({
                         </p>
                     </div>
                     <div className="cover-art">
-                        <GardenScene priority gates />
+                        <GardenScene priority gates className="is-in-view" />
                         <span className="art-caption">
                             THE WEDDING OF D & R · 2027
                         </span>

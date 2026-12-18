@@ -12,6 +12,12 @@ final class InvitationAssets
 
     public const SHARE_IMAGE_SOURCE = 'resources/images/wedding-garden.jpg';
 
+    private const STAGE_IMAGE_SOURCE = 'resources/images/wedding-stage.jpg';
+
+    private const STAGE_FRAME_IMAGE_SOURCE = 'resources/images/wedding-stage-frame.webp';
+
+    private const COUPLE_IMAGE_SOURCE = 'resources/images/wedding-couple.webp';
+
     private const STYLE_SOURCE = 'resources/css/undangan/style.css';
 
     private const COMPAT_STYLE_SOURCE = 'resources/css/undangan/compat.css';
@@ -29,6 +35,21 @@ final class InvitationAssets
     public static function shareImageUrl(): string
     {
         return Vite::asset(self::SHARE_IMAGE_SOURCE);
+    }
+
+    public static function stageImageUrl(): string
+    {
+        return Vite::asset(self::STAGE_IMAGE_SOURCE);
+    }
+
+    public static function stageFrameImageUrl(): string
+    {
+        return Vite::asset(self::STAGE_FRAME_IMAGE_SOURCE);
+    }
+
+    public static function coupleImageUrl(): string
+    {
+        return Vite::asset(self::COUPLE_IMAGE_SOURCE);
     }
 
     /** @return array{style: string, compat: string} */
