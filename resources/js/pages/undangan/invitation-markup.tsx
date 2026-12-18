@@ -171,9 +171,9 @@ export function InvitationMarkup({
                             />
                             <p className="eyebrow">Bismillahirrahmanirrahim</p>
                             <h1 ref={model.mainTitleRef} tabIndex={-1}>
-                                Bersama,
+                                We are
                                 <br />
-                                kita <em>bertumbuh.</em>
+                                <em>Getting Married!</em>
                             </h1>
                             <TruntumDivider
                                 tone="raspberry"
@@ -185,9 +185,9 @@ export function InvitationMarkup({
                                 kami mengundang Anda merayakan pernikahan
                             </p>
                             <ProtectedText as="div" className="welcome-names">
-                                {invitation.bride.full}
+                                {invitation.bride.short}
                                 <span>&</span>
-                                {invitation.groom.full}
+                                {invitation.groom.short}
                             </ProtectedText>
                             <p className="welcome-date">
                                 Minggu, 28 Maret 2027

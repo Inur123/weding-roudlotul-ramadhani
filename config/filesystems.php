@@ -1,5 +1,13 @@
 <?php
 
+$pathPrefix = trim((string) env('APP_PATH_PREFIX', ''), '/');
+$appUrl = rtrim((string) env('APP_URL', 'http://localhost'), '/');
+$publicDiskBaseUrl = match (true) {
+    $pathPrefix === '' => $appUrl,
+    str_ends_with($appUrl, "/{$pathPrefix}") => $appUrl,
+    default => "{$appUrl}/{$pathPrefix}",
+};
+
 return [
 
     /*
@@ -41,7 +49,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            'url' => "{$publicDiskBaseUrl}/storage",
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

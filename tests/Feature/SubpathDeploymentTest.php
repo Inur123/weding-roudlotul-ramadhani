@@ -2,6 +2,7 @@
 
 use App\Models\Guest;
 use App\Models\InvitationSetting;
+use App\Models\User;
 use App\Support\GuestAccess;
 use App\Support\InvitationAssets;
 use Illuminate\Support\Env;
@@ -77,6 +78,7 @@ test('subpath deployment registers prefixed routes, root redirect, JSON API erro
 
         expect(config('app.path_prefix'))->toBe('dotul-rama')
             ->and(config('app.asset_url'))->toBe('https://undangan.titipmoment.id/dotul-rama')
+            ->and(config('filesystems.disks.public.url'))->toBe('https://undangan.titipmoment.id/dotul-rama/storage')
             ->and(config('fortify.prefix'))->toBe('dotul-rama')
             ->and(config('fortify.home'))->toBe('/dotul-rama/dashboard')
             ->and(config('session.path'))->toBe('/dotul-rama')
@@ -161,4 +163,30 @@ test('guest access cookie is scoped to the subpath session path and namespaced p
     $this->withCookie($expectedCookieName, (string) $cookie?->getValue())
         ->get(route('undangan', ['to' => $guest->slug]))
         ->assertInertia(fn ($page) => $page->component('undangan/index'));
+});
+
+test('deleting profile redirects to the prefixed home route under subpath deployment', function () {
+    withTemporaryEnvironment([
+        'APP_URL' => 'https://undangan.titipmoment.id',
+        'APP_PATH_PREFIX' => 'dotul-rama',
+    ], function () {
+        $this->refreshApplication();
+
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->delete('/dotul-rama/settings/profile', [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('https://undangan.titipmoment.id/dotul-rama');
+
+        $this->assertGuest();
+        expect($user->fresh())->toBeNull();
+    });
+
+    $this->refreshApplication();
 });

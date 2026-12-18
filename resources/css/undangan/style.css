@@ -319,7 +319,7 @@
     .welcome-copy { padding: 28px 20px 30px; }
     .welcome-gunungan { margin-bottom: 12px; transform: scale(.86); transform-origin: center top; }
     .welcome-copy .eyebrow { margin-bottom: 14px; }
-    .welcome-copy h1 { font-size: clamp(36px, 10.5vw, 52px); }
+    .welcome-copy h1 { font-size: clamp(34px, 9.8vw, 52px); }
     .welcome-truntum { margin-top: 14px; }
     .welcome-copy > p:not(.eyebrow) { font-size: 11px; margin-top: 16px; }
     .welcome-names { font-size: 25px; margin-top: 18px; }
